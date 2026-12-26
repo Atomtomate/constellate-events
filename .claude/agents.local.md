@@ -6,13 +6,18 @@ plan fills it; an agent that needs it reports that instead of inventing an answe
 
 ## File ownership
 
-Not yet: there is no code, and the first piece's plan draws the map. `scripts/`, `.githooks/`,
-`.github/`, the documents and this file belong to the session, never to a specialist.
+| Agent | Owns | Never touches |
+|-------|------|---------------|
+| `impl-backend` | `service/`, its migrations, SQL and contract included | everything else |
+| `impl-database`, `impl-frontend` | not used: the service is one small program, and has no client here | |
+
+`scripts/`, `.githooks/`, `.github/`, the documents and this file belong to the session.
 
 ## The contract, and the order
 
-Not yet. It will be one OpenAPI file, committed and checked by the build (root
-[`CLAUDE.md`](../CLAUDE.md#decisions)).
+`service/openapi.yaml`, written by hand before the code, and checked against the service's answers by
+its tests. A change to what the service answers changes it in the same commit. Removing or renaming
+anything in it breaks the program on the owner's PC.
 
 ## The architecture standard
 

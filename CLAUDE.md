@@ -3,7 +3,7 @@
 The events, the calendar and the to-do list of
 [Constellate](https://github.com/Atomtomate/constellate), its owner's personal system: enter an
 event or a to-do, and see what is coming. It is one service of that system, in a repository of its
-own. Nothing is built yet; the first piece is being chosen with the owner.
+own. The first piece, the service that keeps the events, is being built.
 
 ## Nothing private in here
 
@@ -46,6 +46,11 @@ One line each, dated. A decision that needs its reasons argued gets a file under
 
 - Events, calendar and to-dos are a project of their own, with this repository (the owner,
   2026-12-26).
+- The service on the owner's server holds the one true copy. A program on their PC keeps a copy of
+  its own up to date over the service's contract, never by reading its database, and can only read
+  while offline (the owner, 2026-12-26).
+- Music and Contacts are projects of their own from the start, so that a change finds its place (the
+  owner, 2026-12-26). The borders are the table below.
 - What binds every service of Constellate binds this one:
   [ADR-0006](https://github.com/Atomtomate/constellate/blob/main/docs/adr/0006-a-core-with-topic-services.md)
   (HTTP with JSON against a committed OpenAPI file that the build checks; its own data, which no
@@ -53,6 +58,18 @@ One line each, dated. A decision that needs its reasons argued gets a file under
   and the
   [conventions](https://github.com/Atomtomate/constellate/blob/main/docs/03-architecture.md#conventions)
   for errors, request ids, paging and times.
+
+### What belongs to which project
+
+| Project | Holds | Not |
+|---|---|---|
+| Events (here) | What has a date: an event with its time, place, note and links; to-dos; the calendar address other calendars read | Who a band or a person is |
+| Music | Bands | Concerts, which are events that point to a band |
+| Contacts | People and how to reach them | Meetings, which are events that point to a person |
+| Board game tracker | Games, finished plays and their results | An evening still to come, which is an event |
+
+One project points to another's thing by its address and copies nothing else from it. No event points
+anywhere yet but to a web link.
 
 ## Where things are
 
