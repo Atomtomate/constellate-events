@@ -29,7 +29,8 @@ comes with the first use case that is more than one call to the store.
 - `Event.kt` and `Calendar.kt` hold the rules and the calendar's text, and know neither HTTP nor SQL.
 - `EventStore.kt` holds the only SQL, and knows no HTTP.
 - The routes read the request, call those, and write the answer. They hold no rule.
-- The whole service is one Ktor module, `Application.events`, so that the core could take it in.
+- `Application.events` holds what is the service's own, and `Main.kt` puts around it what belongs to
+  a whole application (JSON, errors, request ids, the log), so that the core could take it in.
 
 ## Where direction and the record live
 

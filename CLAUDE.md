@@ -3,7 +3,7 @@
 The events, the calendar and the to-do list of
 [Constellate](https://github.com/Atomtomate/constellate), its owner's personal system: enter an
 event or a to-do, and see what is coming. It is one service of that system, in a repository of its
-own. The first piece, the service that keeps the events, is being built.
+own. What there is so far: the service that keeps the events.
 
 ## Nothing private in here
 
@@ -58,9 +58,6 @@ One line each, dated. A decision that needs its reasons argued gets a file under
   and the
   [conventions](https://github.com/Atomtomate/constellate/blob/main/docs/03-architecture.md#conventions)
   for errors, request ids, paging and times.
-- Events serves the calendar address itself while there is no core, although ADR-0006 gives the one
-  feed to the core (points 9 and 10). It moves once a second project has dates to show (the
-  session, 2026-12-26; open with Constellate).
 
 ### What belongs to which project
 
@@ -78,6 +75,7 @@ anywhere yet but to a web link.
 
 | Path | What |
 |---|---|
+| `service/` | The events service: its contract (`openapi.yaml`), code and tests. |
 | `scripts/` | The checks, and what makes a checkout ready: [`scripts/README.md`](scripts/README.md). |
 | `docs/friction/` | One note per time the way of working failed an agent. |
 | `.claude/agents/` | The shared agents, a submodule. Changed in `Atomtomate/agents`, never here. |
