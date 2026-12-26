@@ -7,6 +7,7 @@ import io.ktor.server.application.ApplicationCall
 import io.ktor.server.application.install
 import io.ktor.server.application.log
 import io.ktor.server.plugins.BadRequestException
+import io.ktor.server.plugins.PayloadTooLargeException
 import io.ktor.server.plugins.statuspages.StatusPages
 import io.ktor.server.response.respondText
 import kotlinx.serialization.SerialName
@@ -23,6 +24,7 @@ enum class ErrorCode {
     @SerialName("invalid_request") INVALID_REQUEST,
     @SerialName("internal_error") INTERNAL_ERROR,
     @SerialName("rule_violated") RULE_VIOLATED,
+    @SerialName("copy_ahead") COPY_AHEAD,
 }
 
 /** What an error says: its code and a sentence for a person. */
@@ -35,6 +37,9 @@ data class ErrorBody(val error: ErrorDetail)
 
 /** A request that can be read but breaks a rule of events; its message is for a person. */
 class RuleViolated(message: String) : Exception(message)
+
+/** A caller has a revision this service never reached: it was set back to a backup. */
+class CopyAhead : Exception("The service was set back. Throw the copy away and start from 0.")
 
 /**
  * Turns every failure into the envelope. A status the code set does not name, a wrong method or
@@ -60,6 +65,14 @@ fun Application.installErrorEnvelope() {
         exception<RuleViolated> { call, cause ->
             val status = HttpStatusCode.UnprocessableEntity
             call.respondError(status, ErrorCode.RULE_VIOLATED, cause.message.orEmpty())
+        }
+        exception<CopyAhead> { call, cause ->
+            val status = HttpStatusCode.Conflict
+            call.respondError(status, ErrorCode.COPY_AHEAD, cause.message.orEmpty())
+        }
+        exception<PayloadTooLargeException> { call, cause ->
+            val status = HttpStatusCode.PayloadTooLarge
+            call.respondError(status, ErrorCode.INVALID_REQUEST, cause.message.orEmpty())
         }
         exception<Throwable> { call, cause ->
             call.application.log.error("Unhandled error", cause)

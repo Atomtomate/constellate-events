@@ -42,6 +42,7 @@ paths:
         The event is replaced whole, so repeating a call that got no answer is safe. The last write
         wins. On a deleted id it brings the event back.
       requestBody:
+        description: At most 4096 bytes; a larger one is a 413 `invalid_request`.
         required: true
         content:
           application/json:
@@ -57,6 +58,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Event"
+        "413":
+          $ref: "#/components/responses/Error"
         "422":
           $ref: "#/components/responses/Error"
         default:
@@ -83,10 +86,11 @@ paths:
       summary: Every event changed after a revision
       description: >-
         In the order of the changes, each event once, as it stands now. A caller keeps `next` for
-        good and passes it as `after` the next time.
-        After a backup of the service has been restored,
-        revisions start again from an earlier number: the caller throws its copy away and fetches it
-        anew.
+        good and passes it as `after` the next time. After a backup of the service has been
+        restored, revisions start again from an earlier number: the caller throws its copy away and
+        fetches it anew, from 0. An `after` beyond the last revision says so as a 409 `copy_ahead`.
+        A caller that first asks when the numbers have caught up again is not told, so a restore
+        means throwing the copy away either way.
       parameters:
         - name: after
           in: query
@@ -113,6 +117,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ChangesPage"
+        "409":
+          $ref: "#/components/responses/Error"
         "422":
           $ref: "#/components/responses/Error"
         default:
@@ -253,6 +259,6 @@ components:
           properties:
             code:
               type: string
-              enum: [not_found, invalid_request, internal_error, rule_violated]
+              enum: [not_found, invalid_request, internal_error, rule_violated, copy_ahead]
             message:
               type: string

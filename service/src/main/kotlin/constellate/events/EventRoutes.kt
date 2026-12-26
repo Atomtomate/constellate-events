@@ -3,6 +3,7 @@ package constellate.events
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.ApplicationCall
 import io.ktor.server.plugins.BadRequestException
+import io.ktor.server.plugins.bodylimit.RequestBodyLimit
 import io.ktor.server.request.receiveText
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
@@ -17,13 +18,16 @@ import kotlin.uuid.Uuid
 @Serializable
 data class ChangesPage(val items: List<Change>, val next: Long, val more: Boolean)
 
+/** The most a body that is read may hold (Constellate's convention). */
+private const val MAX_BODY_BYTES = 4096L
+
 /** The events and their changes, as the contract (service/openapi.yaml) describes them. */
 fun Route.eventRoutes(store: EventStore) {
     put("/events/{id}") {
         val id = call.eventId()
         requireEventId(id)
         call.respond(store.put(id, call.receiveEvent()))
-    }
+    }.install(RequestBodyLimit) { bodyLimit { MAX_BODY_BYTES } }
     delete("/events/{id}") {
         val known = store.delete(call.eventId())
         call.respond(if (known) HttpStatusCode.NoContent else HttpStatusCode.NotFound)

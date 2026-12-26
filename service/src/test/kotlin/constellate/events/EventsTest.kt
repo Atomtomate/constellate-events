@@ -7,11 +7,13 @@ import ch.qos.logback.core.read.ListAppender
 import com.atlassian.oai.validator.OpenApiInteractionValidator
 import com.atlassian.oai.validator.model.Request
 import com.atlassian.oai.validator.model.SimpleResponse
+import io.ktor.client.request.header
 import io.ktor.client.request.request
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
 import io.ktor.client.statement.request
+import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
 import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
@@ -82,7 +84,7 @@ private fun sql(statement: String) =
 
 /** Runs a test against the whole service, on empty tables. */
 private fun service(test: suspend ApplicationTestBuilder.() -> Unit) = testApplication {
-    application { events(Settings(environment())) }
+    application { standaloneEvents(Settings(environment())) }
     startApplication()
     sql("TRUNCATE event; UPDATE last_revision SET revision = 0")
     test()
@@ -95,10 +97,12 @@ private suspend fun ApplicationTestBuilder.call(
     body: String? = null,
     // The operation that describes the answer, where the request's own path has none.
     describedAs: Pair<HttpMethod, String> = method to path.substringBefore('?'),
+    accept: String? = null,
 ): HttpResponse {
     val response = client.request(path) {
         this.method = method
         body?.let { setBody(it) }
+        accept?.let { header(HttpHeaders.Accept, it) }
     }
     val answer = SimpleResponse.Builder.status(response.status.value)
         .withBody(response.bodyAsText())
@@ -194,6 +198,20 @@ class EventsTest {
     }
 
     @Test
+    fun `a body over 4 KiB is refused`() = service {
+        val long = """{"title": "${"x".repeat(4096)}", "first_day": "2030-01-02"}"""
+        assertEquals(413 to "invalid_request", put(WALK, long).statusAndCode())
+    }
+
+    @Test
+    fun `an error is the JSON envelope whatever the caller accepts`() = service {
+        val html = call(HttpMethod.Get, "/events/changes", accept = "text/html")
+        assertEquals(406 to "invalid_request", html.statusAndCode())
+        val wrong = call(HttpMethod.Get, "/events/calendar/wrong.ics", accept = "text/calendar")
+        assertEquals(404 to "not_found", wrong.statusAndCode())
+    }
+
+    @Test
     fun `put and delete can be repeated, and a put brings a deleted event back`() = service {
         assertEquals(200, put(WALK, TIMED).status.value)
         assertEquals(200, put(WALK, TIMED).status.value)
@@ -224,6 +242,15 @@ class EventsTest {
         val third = changes("?after=${second.text("next")}")
         assertEquals(emptyList(), third.ids())
         assertEquals(second.text("next"), third.text("next"))
+    }
+
+    @Test
+    fun `a copy that is ahead of the service is told to start over`() = service {
+        put(WALK, TIMED)
+        val last = changes().text("next").toLong()
+        assertEquals(emptyList(), changes("?after=$last").ids())
+        val ahead = call(HttpMethod.Get, "/events/changes?after=${last + 1}")
+        assertEquals(409 to "copy_ahead", ahead.statusAndCode())
     }
 
     @Test

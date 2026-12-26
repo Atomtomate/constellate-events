@@ -50,8 +50,16 @@ class EventStore(private val database: DataSource) {
         statement("SELECT 1 FROM event WHERE id = ?", id.toJavaUuid()).executeQuery().next()
     }
 
-    /** At most [limit] changes after the revision [after], in their order. */
+    /**
+     * At most [limit] changes after the revision [after], in their order. Throws [CopyAhead] when
+     * no write ever reached [after].
+     */
     suspend fun changes(after: Long, limit: Int): List<Change> = connected {
+        // A caller's number was committed before it was handed out, so it is never above what
+        // is read here, however many writes commit beside this request.
+        val counter = "SELECT revision FROM last_revision"
+        val last = statement(counter).executeQuery().map { getLong(1) }.single()
+        if (after > last) throw CopyAhead()
         val sql = "SELECT * FROM event WHERE revision > ? ORDER BY revision LIMIT ?"
         statement(sql, after, limit).executeQuery().map {
             val event = if (getBoolean("deleted")) null else event()

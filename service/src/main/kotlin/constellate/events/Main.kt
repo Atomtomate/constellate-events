@@ -24,26 +24,18 @@ const val BASE_PATH = "/events"
 /** Starts the service with what the environment says. */
 fun main() {
     val settings = Settings(System.getenv())
-    embeddedServer(Netty, port = settings.port, host = "0.0.0.0") { events(settings) }
+    embeddedServer(Netty, port = settings.port, host = "0.0.0.0") { standaloneEvents(settings) }
         .start(wait = true)
 }
 
 /**
- * The whole service as one Ktor module, so that a test runs what the process runs. It brings the
- * database's tables up to date first.
+ * The service as an application of its own, which the process and the tests run: what belongs to
+ * a whole application, and [events] in it.
  *
  * Every response carries an `X-Request-ID` minted here and never read from the request, and every
  * log line of that request names it.
  */
-fun Application.events(settings: Settings) {
-    val database = PGSimpleDataSource().apply {
-        setURL(settings.databaseUrl)
-        user = settings.databaseUser
-        password = settings.databasePassword
-    }
-    Flyway.configure().dataSource(database).load().migrate()
-    val store = EventStore(database)
-
+fun Application.standaloneEvents(settings: Settings) {
     // Not Ktor's default Json, which is lenient and writes a `null` for every field left out.
     install(ContentNegotiation) { json(Json) }
     install(CallId) {
@@ -56,6 +48,26 @@ fun Application.events(settings: Settings) {
         filter { "/calendar/" !in it.request.path() }
     }
     installErrorEnvelope()
+    events(settings)
+}
+
+/**
+ * The events' own part of an application: their tables brought up to date, their store, and their
+ * routes under [BASE_PATH].
+ *
+ * An application that takes it in brings JSON with [Json]'s own settings, an error envelope that
+ * maps [RuleViolated], [CopyAhead], `BadRequestException` and `PayloadTooLargeException`, and a
+ * request log that leaves out the calendar's path.
+ */
+fun Application.events(settings: Settings) {
+    val database = PGSimpleDataSource().apply {
+        setURL(settings.databaseUrl)
+        user = settings.databaseUser
+        password = settings.databasePassword
+    }
+    Flyway.configure().dataSource(database).load().migrate()
+    val store = EventStore(database)
+
     routing {
         route(BASE_PATH) {
             health()
