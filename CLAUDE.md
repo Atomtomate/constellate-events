@@ -50,7 +50,11 @@ One line each, dated. A decision that needs its reasons argued gets a file under
   its own up to date over the service's contract, never by reading its database, and can only read
   while offline (the owner, 2026-12-26).
 - Music and Contacts are projects of their own from the start, so that a change finds its place (the
-  owner, 2026-12-26). The borders are the table below.
+  owner, 2026-12-26).
+- Every project of Constellate has a `ROLE.md` that says what it holds and what it leaves to the
+  others, and its `CLAUDE.md` names this rule (the owner, 2026-12-26). Here: [`ROLE.md`](ROLE.md).
+- Birthdays, and other dates that belong to a person, are Contacts'; the calendar only shows them
+  and passes them on (the owner, 2026-12-26).
 - Events is the broker for what has a date in the other programs: board game evenings, video game
   sessions, concerts, invitations from contacts, birthdays, reminders to write to someone (the
   owner, 2026-12-26). How they hand it over is not designed yet.
@@ -65,22 +69,11 @@ One line each, dated. A decision that needs its reasons argued gets a file under
   [conventions](https://github.com/Atomtomate/constellate/blob/main/docs/03-architecture.md#conventions)
   for errors, request ids, paging and times.
 
-### What belongs to which project
-
-| Project | Holds | Not |
-|---|---|---|
-| Events (here) | What has a date: an event with its time, place, note and links; to-dos; the calendar address other calendars read | Who a band or a person is |
-| Music | Bands | Concerts, which are events that point to a band |
-| Contacts | People and how to reach them | Meetings, which are events that point to a person |
-| Board game tracker | Games, finished plays and their results | An evening still to come, which is an event |
-
-One project points to another's thing by its address and copies nothing else from it. No event points
-anywhere yet but to a web link.
-
 ## Where things are
 
 | Path | What |
 |---|---|
+| `ROLE.md` | What this project holds, and what it leaves to the others. |
 | `service/` | The events service: its contract (`openapi.yaml`), code and tests. |
 | `scripts/` | The checks, and what makes a checkout ready: [`scripts/README.md`](scripts/README.md). |
 | `docs/friction/` | One note per time the way of working failed an agent. |
