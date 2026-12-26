@@ -51,6 +51,12 @@ One line each, dated. A decision that needs its reasons argued gets a file under
   while offline (the owner, 2026-12-26).
 - Music and Contacts are projects of their own from the start, so that a change finds its place (the
   owner, 2026-12-26). The borders are the table below.
+- Events is the broker for what has a date in the other programs: board game evenings, video game
+  sessions, concerts, invitations from contacts, birthdays, reminders to write to someone (the
+  owner, 2026-12-26). How they hand it over is not designed yet.
+- The hub, the one program on the owner's PC (Windows), keeps running, and the events' part in it
+  most likely does too. What the hub is and does is settled in Constellate, not here (the owner,
+  2026-12-26).
 - What binds every service of Constellate binds this one:
   [ADR-0006](https://github.com/Atomtomate/constellate/blob/main/docs/adr/0006-a-core-with-topic-services.md)
   (HTTP with JSON against a committed OpenAPI file that the build checks; its own data, which no
