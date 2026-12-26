@@ -58,6 +58,9 @@ One line each, dated. A decision that needs its reasons argued gets a file under
   and the
   [conventions](https://github.com/Atomtomate/constellate/blob/main/docs/03-architecture.md#conventions)
   for errors, request ids, paging and times.
+- Events serves the calendar address itself while there is no core, although ADR-0006 gives the one
+  feed to the core (points 9 and 10). It moves once a second project has dates to show (the session, 2026-12-26;
+  open with Constellate).
 
 ### What belongs to which project
 
@@ -79,7 +82,7 @@ anywhere yet but to a web link.
 | `docs/friction/` | One note per time the way of working failed an agent. |
 | `.claude/agents/` | The shared agents, a submodule. Changed in `Atomtomate/agents`, never here. |
 | `.claude/agents.local.md` | This project's answers to them. |
-| `.githooks/` | `post-checkout` fills the submodule; `pre-commit` runs the build's checks. |
+| `.githooks/` | `post-checkout` fills the submodule; `pre-commit` runs `scripts/gates.py`. |
 
 ## Style
 

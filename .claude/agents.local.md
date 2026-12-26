@@ -21,7 +21,15 @@ anything in it breaks the program on the owner's PC.
 
 ## The architecture standard
 
-Not yet. Until the first piece writes one, read the imports.
+For `service/`, by file. It departs from
+[ADR-0006](https://github.com/Atomtomate/constellate/blob/main/docs/adr/0006-a-core-with-topic-services.md)'s
+point 3 in having no service layer, since nothing would stand between a route and the store; one
+comes with the first use case that is more than one call to the store.
+
+- `Event.kt` and `Calendar.kt` hold the rules and the calendar's text, and know neither HTTP nor SQL.
+- `EventStore.kt` holds the only SQL, and knows no HTTP.
+- The routes read the request, call those, and write the answer. They hold no rule.
+- The whole service is one Ktor module, `Application.events`, so that the core could take it in.
 
 ## Where direction and the record live
 
@@ -87,8 +95,12 @@ None yet.
 
 ## Toolchain
 
-`python scripts/gates.py` runs what the build runs; the commit hook runs it too. Each script's job is
-in [`scripts/README.md`](../scripts/README.md). The language of the service: not yet.
+`python scripts/gates.py` runs the checks of `record.yml`; the commit hook runs it too. Each script's
+job is in [`scripts/README.md`](../scripts/README.md).
+
+The service is Kotlin on a JDK 21. `./gradlew test` in `service/` runs its tests, which need Docker
+for their Postgres. They are not in `gates.py`, so that a commit does not wait for them;
+`service.yml` runs them on GitHub.
 
 ## The running stack, and walking the product
 
