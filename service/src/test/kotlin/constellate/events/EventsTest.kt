@@ -156,7 +156,8 @@ class EventsTest {
             """{"title": "x", $day, "links": ["ftp://example.org/x"]}""",
             """{"title": "x", $day, "links": ["not an address"]}""",
             """{"title": "x", $day, "note": "a\u0000b"}""",
-            """{"title": "x", "first_day": "+12030-01-02"}""",
+            // A whole day's calendar end is the day after it, which needs four digits too.
+            """{"title": "x", "first_day": "9999-12-31"}""",
             """{"title": "x", "starts_at": "+12030-01-02T10:00:00Z"}""",
         )
         for (body in broken) {

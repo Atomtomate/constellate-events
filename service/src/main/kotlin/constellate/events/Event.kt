@@ -34,19 +34,20 @@ data class Event(
             "last_day needs a first_day that is not after it.",
         )
         rule(links.all(::isWebAddress), "A link is not an http or https address.")
-        // Postgres keeps no such character, and a calendar writes four digits for a year.
+        // Postgres keeps no NUL, and a calendar writes four digits for a year, also for the day
+        // after the last one.
         rule(listOfNotNull(title, place, note).none { '\u0000' in it }, "A text holds a NUL.")
         rule(
             listOfNotNull(startsAt, endsAt).all { it in INSTANTS } &&
                 listOfNotNull(firstDay, lastDay).all { it in DAYS },
-            "A year is outside 0001 to 9999.",
+            "A year is outside 0001 to 9998.",
         )
     }
 }
 
 private val INSTANTS =
-    Instant.parse("0001-01-01T00:00:00Z")..Instant.parse("9999-12-31T23:59:59Z")
-private val DAYS = LocalDate(1, 1, 1)..LocalDate(9999, 12, 31)
+    Instant.parse("0001-01-01T00:00:00Z")..Instant.parse("9998-12-31T23:59:59Z")
+private val DAYS = LocalDate(1, 1, 1)..LocalDate(9998, 12, 31)
 
 /** Refuses an id that is no UUIDv7, the kind a caller mints for a new event. */
 fun requireEventId(id: Uuid) =

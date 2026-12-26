@@ -173,7 +173,7 @@ components:
       description: >-
         Something with a date: a time, or whole days. Exactly one of `starts_at` and `first_day` is
         given, and an end only beside its own start and not before it. No text holds the NUL
-        character, and years run from 0001 to 9999. A field without a value is left out.
+        character, and years run from 0001 to 9998. A field without a value is left out.
       type: object
       required: [title]
       additionalProperties: false
