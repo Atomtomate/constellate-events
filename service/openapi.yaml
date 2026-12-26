@@ -83,7 +83,8 @@ paths:
       summary: Every event changed after a revision
       description: >-
         In the order of the changes, each event once, as it stands now. A caller keeps `next` for
-        good and passes it as `after` the next time. After a backup of the service has been restored,
+        good and passes it as `after` the next time.
+        After a backup of the service has been restored,
         revisions start again from an earlier number: the caller throws its copy away and fetches it
         anew.
       parameters:
