@@ -1,4 +1,7 @@
 # constellate-events
 
 The events, calendar and to-do part of [Constellate](https://github.com/Atomtomate/constellate),
-in a repository of its own. It is being set up; nothing is built yet.
+in a repository of its own. The repository is set up to be worked in; nothing is built yet.
+
+Working here: `python scripts/ready.py` in a new clone, then [`CLAUDE.md`](CLAUDE.md). The agents
+under `.claude/agents` are a private submodule; everything else works without them.
