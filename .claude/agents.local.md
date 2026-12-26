@@ -25,7 +25,7 @@ Not yet. Until the first piece writes one, read the imports.
 - The plan of a piece, and what is in flight: the open pull requests' texts.
 - Friction notes: [`docs/friction/`](../docs/friction/README.md).
 
-The pull request's text is the one text of a change. Where the manual names something else:
+Where the manual names a file or script that is not here:
 
 | The manual says | Here |
 |---|---|
@@ -52,16 +52,15 @@ Names only: ids, links and anything private stay out of this public repository.
 - Boards: none (2026-12-26)
 - Scheduled tasks: none (2026-12-26)
 - Pre-approved kinds of change: none (2026-12-26)
-- Exempt from `pr-review`: what the root `CLAUDE.md` says under "Ready means" (2026-12-26)
+- Exempt from `pr-review`: nothing (2026-12-26)
 - Busy mode: off (2026-12-26)
 - Facts and permissions the owner gave: the dated decisions in the root `CLAUDE.md` (2026-12-26)
 
 ## Review reports and modes
 
-`pr-review` is briefed by `python scripts/review_briefs.py`, never freehand; the plan's size and
-test time go into its `--known` file. It writes `.work/review.md`. The caller puts the commit, the
-`Reviewer:` line, the verdict and each finding with what was done about it under **Review** in the
-pull request's text.
+The plan's size and test time go into the `--known` file of `scripts/review_briefs.py`. The report
+is `.work/review.md`. The caller puts the commit, the `Reviewer:` line, the verdict and each finding
+with what was done about it under **Review** in the pull request's text.
 
 | Mode | When | Plan | Who builds |
 |------|------|------|-----------|

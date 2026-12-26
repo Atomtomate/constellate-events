@@ -1,7 +1,6 @@
 .DS_Store
 Thumbs.db
 .env
-__pycache__/
 .claude/settings.local.json
 .claude/worktrees/
 # The owner's own data never enters this public repository: a calendar, an export, a database.
@@ -13,5 +12,8 @@ __pycache__/
 *.sqlite3
 *.db
 *.dump
+# Invented examples for the tests are the exception.
+!**/tests/**
+__pycache__/
 # Working files of a session: a review report, a plan. What matters goes into the pull request.
 .work/

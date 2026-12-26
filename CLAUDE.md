@@ -25,16 +25,15 @@ its date, never in their own sentences.
   Its text is the only text of the change and becomes the message of the squash commit, the one way
   a pull request is merged: what was done and why, how it was checked, **Review**, **Measured**
   (lines added and test time, beside the plan's), what fought back, and what is left open.
-- **`pr-review` runs once on every pull request when its code is done**, briefed by the output of
-  `python scripts/review_briefs.py` and nothing else. A second pass runs only over a fix that
-  brought new logic. Without `.claude/agents/pr-review.md` there is no review, and the pull request
-  stays a draft. Check a finding at its source before acting on it; say what was dismissed and why.
+- **Every pull request gets its `pr-review` pass**, by the manual's
+  [rules](.claude/agents/CLAUDE.md#the-two-families). Its brief is the output of
+  `python scripts/review_briefs.py` and nothing else. Say what was dismissed and why.
 - **Ready means** green, going into `main`, waiting on nothing ("merge after #N"), and reviewed. The
   Review section opens "Reviewed at `<commit>`", or "Reviewed at `<commit>`, folded at `<commit>`"
-  where findings were fixed. Where nothing but documents and the agents' version changed it may
-  open "Not run: <why>". `scripts/check_pr.py` holds a ready pull request to this and lets a draft
-  pass, so merge only once the run that the ready mark starts is green and its last line says
-  "ready".
+  where findings were fixed. `scripts/check_pr.py` holds a ready pull request to this and lets a
+  draft pass, so merge only once the run that the ready mark starts is green and its last line says
+  "ready". It would also accept "Not run: <why>" for documents alone; the owner has exempted
+  nothing here, so that is not used.
 
 Implementation goes through the shared agents, by their manual,
 [`.claude/agents/CLAUDE.md`](.claude/agents/CLAUDE.md). What that manual leaves to a project, and
