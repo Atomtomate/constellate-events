@@ -18,12 +18,14 @@ Constellate's projects are shown together and passed on. The sections are the
   own.
 - Who a person is and how to reach them is Contacts'. Bands are Music's. Games, finished plays and
   their results are the board game tracker's.
-- The hub, the program on the owner's PC, is Constellate's.
+- The hub, the one program on the owner's PC that brings all projects together, is Constellate's.
 
 ## Offers
 
 - Over HTTP, by [`service/openapi.yaml`](service/openapi.yaml): events to read and change, a numbered
   list of their changes, and the calendar address.
+- On the owner's PC: the events program, [`pc/`](pc/), which shows and changes them and keeps a copy
+  to read while offline.
 - Over the broker: nothing yet.
 
 ## Uses
@@ -43,7 +45,7 @@ first.
 
 ## Follows
 
-Follows the shared design up to change 3.
+Follows the shared design up to change 4.
 
 ## Open
 
