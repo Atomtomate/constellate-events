@@ -86,6 +86,7 @@ class EventsScreenTest {
         onNodeWithText("Sock swap").assertIsNotEnabled()
         onNodeWithText("New event").assertIsNotEnabled()
         onNodeWithText("Show past events").assertIsNotEnabled()
+        onNodeWithText("Cancel").assertIsNotEnabled()
 
         answer.complete("An invented failure.")
         waitForIdle()

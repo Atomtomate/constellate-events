@@ -17,8 +17,9 @@ plan fills it; an agent that needs it reports that instead of inventing an answe
 ## The contract, and the order
 
 `service/openapi.yaml`, written by hand before the code, and checked against the service's answers by
-its tests. A change to what the service answers changes it in the same commit. Removing or renaming
-anything in it breaks the program on the owner's PC.
+its tests. A change to what the service answers changes it in the same commit. The program on the
+owner's PC reads it strictly: with any field added, renamed or gone it still shows its copy, but
+saves nothing until it is updated. So the program is updated first.
 
 ## The architecture standard
 

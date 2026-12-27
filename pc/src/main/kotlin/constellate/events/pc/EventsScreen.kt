@@ -135,7 +135,7 @@ fun EventsScreen(state: EventsState, actions: EventsActions, trial: Boolean = fa
                             DeleteButton("Delete", canWrite) { asking = true }
                         }
                         Spacer(Modifier.weight(1f))
-                        TextButton({ open(EventForm()) }) { Text("Cancel") }
+                        TextButton({ open(EventForm()) }, enabled = !writing) { Text("Cancel") }
                         val save = {
                             val typed = form
                             write { actions.save(typed) }
