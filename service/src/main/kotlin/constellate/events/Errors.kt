@@ -39,7 +39,7 @@ data class ErrorBody(val error: ErrorDetail)
 class RuleViolated(message: String) : Exception(message)
 
 /** A caller has a revision this service never reached: it was set back to a backup. */
-class CopyAhead : Exception("The service was set back. Throw the copy away and start from 0.")
+class CopyAhead : Exception("The service was set back. Set the copy aside and start from 0.")
 
 /**
  * Turns every failure into the envelope. A status the code set does not name, a wrong method or
