@@ -11,7 +11,8 @@ plan fills it; an agent that needs it reports that instead of inventing an answe
 | `impl-backend` | `service/`, its migrations, SQL and contract included | everything else |
 | `impl-database`, `impl-frontend` | not used: the service is one small program, and has no client here | |
 
-`scripts/`, `.githooks/`, `.github/`, the documents and this file belong to the session.
+`scripts/`, `.githooks/`, `.github/`, the documents and this file belong to the session. `deploy/`
+belongs to the operations session, which keeps the owner's server for all their projects.
 
 ## The contract, and the order
 
@@ -60,6 +61,8 @@ Names only: ids, links and anything private stay out of this public repository.
 - Coordinator: "Constellate events: setup and first piece", a cloud session. Constellate's
   coordinator: "Constellate coordinator". The agents' coordinator, for changes to the agents:
   "Coordinator Agents" (2026-12-26)
+- Operations: "Operations: server and PC", a cloud session, for `deploy/` and the server
+  (2026-12-27)
 - Desk: none yet; the coordinator asks the owner in its own chat until they choose (2026-12-26)
 - Documentation session: none (2026-12-26)
 - Standing reviewer: none (2026-12-26)
@@ -105,4 +108,6 @@ for their Postgres. They are not in `gates.py`, so that a commit does not wait f
 
 ## The running stack, and walking the product
 
-There is none. `ops` and `qa` have nothing to work on yet.
+On the owner's server, as [`deploy/README.md`](../deploy/README.md) sets it up; what each night
+did is in `deploy/update.log` there. No session reaches the server: the owner runs what has to be
+run there. `ops` and `qa` have nothing to work on yet.

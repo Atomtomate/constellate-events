@@ -1,0 +1,33 @@
+# The events service on the server. update.sh starts and updates it; README.md sets it up.
+name: constellate-events
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    # Published nowhere. A password even so: other programs on the server can reach a container's
+    # address on the project's network.
+    env_file: db.env
+    environment:
+      POSTGRES_USER: events
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: pg_isready -h localhost -U events
+      start_period: 60s
+    logging: {driver: local}
+
+  service:
+    build: {context: ../service, dockerfile: ../deploy/Dockerfile}
+    restart: unless-stopped
+    env_file: service.env
+    environment:
+      CONSTELLATE_EVENTS_DATABASE_URL: jdbc:postgresql://db:5432/events
+      CONSTELLATE_EVENTS_DATABASE_USER: events
+    # The service has no sign-in: only this machine may reach it. nginx passes the calendar on.
+    ports: ["127.0.0.1:3002:8080"]
+    mem_limit: 300m
+    depends_on: {db: {condition: service_healthy}}
+    logging: {driver: local}
+
+volumes:
+  pgdata:

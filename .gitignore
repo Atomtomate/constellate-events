@@ -17,3 +17,6 @@ Thumbs.db
 __pycache__/
 # Working files of a session: a review report, a plan. What matters goes into the pull request.
 .work/
+# The server's secrets and log, made by deploy/update.sh.
+deploy/*.env
+deploy/update.log
