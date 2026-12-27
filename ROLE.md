@@ -48,6 +48,3 @@ Follows the shared design up to change 1.
 ## Open
 
 - What a dated thing looks like when another project hands it over, invitations included.
-- Whether the calendar address stays here:
-  [ADR-0007](https://github.com/Atomtomate/constellate/blob/main/docs/adr/0007-separate-apps-over-a-broker.md)
-  leaves that open.

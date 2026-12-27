@@ -59,6 +59,7 @@ One line each, dated. A decision that needs its reasons argued gets a file under
   evenings, video game sessions, concerts, invitations from contacts, birthdays, reminders to write
   to someone (the owner, 2026-12-26). They reach it over the message broker; their form is not
   designed yet.
+- Events serves the calendar address that other calendars read (the owner, 2026-12-27).
 - The hub, the program on the owner's PC (Windows), keeps running, and the events' part in it
   most likely does too. What the hub is and does is settled in Constellate, not here (the owner,
   2026-12-26).
