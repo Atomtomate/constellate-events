@@ -43,7 +43,7 @@ first.
 
 ## Follows
 
-Follows the shared design up to change 1.
+Follows the shared design up to change 2.
 
 ## Open
 
