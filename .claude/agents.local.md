@@ -60,6 +60,8 @@ Names only: ids, links and anything private stay out of this public repository.
 - Coordinator: "Constellate events: setup and first piece", a cloud session. Constellate's
   coordinator: "Constellate coordinator". The agents' coordinator, for changes to the agents:
   "Coordinator Agents" (2026-12-26)
+- Operations, for the owner's server and PC: "Operations: server and PC", a cloud session
+  (2026-12-27)
 - Desk: none yet; the coordinator asks the owner in its own chat until they choose (2026-12-26)
 - Documentation session: none (2026-12-26)
 - Standing reviewer: none (2026-12-26)

@@ -63,6 +63,8 @@ One line each, dated. A decision that needs its reasons argued gets a file under
 - The hub, the program on the owner's PC (Windows), keeps running, and the events' part in it
   most likely does too. What the hub is and does is settled in Constellate, not here (the owner,
   2026-12-26).
+- The owner's server and PC have an operations session of their own; what this project needs from
+  either is asked there (the owner, 2026-12-27).
 - What every project of Constellate shares binds this one: the
   [general design](https://github.com/Atomtomate/constellate/blob/main/docs/design/general.md)'s
   decisions. The projects run alone and cooperate over a broker, NATS with JetStream; how an
