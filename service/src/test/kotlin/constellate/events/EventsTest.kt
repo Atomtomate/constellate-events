@@ -133,6 +133,9 @@ private fun JsonObject.ids() = items().map { it.getValue("id").jsonPrimitive.con
 
 private fun JsonObject.text(name: String) = getValue(name).jsonPrimitive.content
 
+private suspend fun HttpResponse.message() =
+    json().getValue("error").jsonObject.text("message")
+
 private suspend fun HttpResponse.statusAndCode() =
     status.value to json().getValue("error").jsonObject.text("code")
 
@@ -167,6 +170,10 @@ class EventsTest {
         for (body in broken) {
             assertEquals(422 to "rule_violated", put(WALK, body).statusAndCode(), body)
         }
+        val endFirst = put(WALK, """{"title": "x", $time, "ends_at": "2030-01-02T09:00:00Z"}""")
+        assertEquals("The end is before the start.", endFirst.message())
+        val lastFirst = put(WALK, """{"title": "x", $day, "last_day": "2030-01-01"}""")
+        assertEquals("The last day is before the first day.", lastFirst.message())
         val notVersionSeven = put("01900000-0000-4000-8000-000000000001", WHOLE_DAYS)
         assertEquals(422 to "rule_violated", notVersionSeven.statusAndCode())
         assertEquals(emptyList(), changes().items())
@@ -232,6 +239,8 @@ class EventsTest {
         put(WALK, TIMED)
         delete(FAIR)
 
+        val page = call(HttpMethod.Get, "/events/changes")
+        assertEquals("no-store", page.headers["Cache-Control"])
         val first = changes("?limit=2")
         assertEquals(listOf(SWAP, WALK), first.ids())
         assertEquals("true", first.text("more"))
@@ -294,6 +303,7 @@ class EventsTest {
 
         val answer = call(HttpMethod.Get, CALENDAR)
         assertEquals("text/calendar; charset=UTF-8", answer.headers["Content-Type"])
+        assertEquals("no-store", answer.headers["Cache-Control"])
         // Long lines are folded; unfold before looking into them.
         val text = answer.bodyAsText().replace("\r\n ", "")
         val events = text.split("BEGIN:VEVENT").drop(1).associateBy { block ->
@@ -365,6 +375,7 @@ class EventsTest {
         fun allows(event: String, requestId: Boolean = true): Boolean {
             val answer = SimpleResponse.Builder.status(200)
                 .withContentType("application/json")
+                .withHeader("Cache-Control", "no-store")
                 .withBody(
                     """{"items": [{"id": "$WALK", "revision": 1, "event": $event}],
                         "next": 1, "more": false}""",

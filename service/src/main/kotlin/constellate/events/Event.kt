@@ -25,13 +25,15 @@ data class Event(
     init {
         rule(title.isNotBlank(), "The title is blank.")
         rule((startsAt == null) != (firstDay == null), "Give either starts_at or first_day.")
+        rule(endsAt == null || startsAt != null, "An end time needs a start time.")
         rule(
-            endsAt == null || startsAt != null && endsAt >= startsAt,
-            "ends_at needs a starts_at that is not after it.",
+            endsAt == null || startsAt == null || endsAt >= startsAt,
+            "The end is before the start.",
         )
+        rule(lastDay == null || firstDay != null, "A last day needs a first day.")
         rule(
-            lastDay == null || firstDay != null && lastDay >= firstDay,
-            "last_day needs a first_day that is not after it.",
+            lastDay == null || firstDay == null || lastDay >= firstDay,
+            "The last day is before the first day.",
         )
         rule(links.all(::isWebAddress), "A link is not an http or https address.")
         // Postgres keeps no NUL, and a calendar writes four digits for a year, also for the day
