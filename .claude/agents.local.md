@@ -11,7 +11,8 @@ plan fills it; an agent that needs it reports that instead of inventing an answe
 | `impl-backend` | `service/`, its migrations, SQL and contract included | everything else |
 | `impl-database`, `impl-frontend` | not used: the service is one small program, and has no client here | |
 
-`scripts/`, `.githooks/`, `.github/`, the documents and this file belong to the session.
+`scripts/`, `.githooks/`, `.github/`, the documents and this file belong to the session. `deploy/`
+belongs to the operations session, which keeps the owner's server for all their projects.
 
 ## The contract, and the order
 
@@ -105,4 +106,6 @@ for their Postgres. They are not in `gates.py`, so that a commit does not wait f
 
 ## The running stack, and walking the product
 
-There is none. `ops` and `qa` have nothing to work on yet.
+On the owner's server, as [`deploy/README.md`](../deploy/README.md) sets it up; what each night
+did is in `deploy/update.log` there. No session reaches the server: the owner runs what has to be
+run there. `ops` and `qa` have nothing to work on yet.
