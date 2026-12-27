@@ -125,6 +125,10 @@ class Events(
         } catch (e: IOException) {
             notUnderstood = e is NotUnderstood
             null
+        } catch (_: CopyAhead) {
+            // From the second fetch: nothing is ahead of the start, so this makes no sense.
+            notUnderstood = true
+            null
         }
         val now = Clock.System.now()
         var oldCopy = current.value.oldCopy

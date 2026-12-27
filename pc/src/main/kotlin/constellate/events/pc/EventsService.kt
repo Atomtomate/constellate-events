@@ -66,8 +66,12 @@ class HttpEventsService(address: String) : EventsService {
         if (status in 200..299) return answer.body()
         if (status >= 500) throw IOException("The service answered $status.")
         val error = read<ErrorBody>(answer.body()).error
+        val method = answer.request().method()
+        // Gone already, which is what a delete is for.
+        if (method == "DELETE" && status == 404 && error.code == "not_found") return ""
         if (error.code == "rule_violated" || status == 413) throw Refused(error.message)
-        if (error.code == "copy_ahead") throw CopyAhead()
+        // Only the changes can be asked from too far on.
+        if (method == "GET" && error.code == "copy_ahead") throw CopyAhead()
         throw NotUnderstood()
     }
 }

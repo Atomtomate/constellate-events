@@ -81,13 +81,10 @@ fun EventsScreen(state: EventsState, actions: EventsActions, trial: Boolean = fa
     }
 
     fun write(call: suspend () -> String?) {
-        val written = form.id
         writing = true
         scope.launch {
             val failure = call()
             writing = false
-            // The answer belongs to the form it came from, which may have been left meanwhile.
-            if (form.id != written) return@launch
             if (failure == null) open(EventForm()) else message = failure
         }
     }
@@ -124,7 +121,7 @@ fun EventsScreen(state: EventsState, actions: EventsActions, trial: Boolean = fa
                     open(EventForm.of(id, event, state.zone))
                 }
                 VerticalDivider()
-                FormPane(form, { form = it }) {
+                FormPane(form, !writing, { form = it }) {
                     message?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                     Row(
                         Modifier.fillMaxWidth(),
@@ -275,44 +272,51 @@ private fun timeSpan(state: EventsState, event: Event): String {
 }
 
 @Composable
-private fun FormPane(form: EventForm, change: (EventForm) -> Unit, below: @Composable () -> Unit) {
+private fun FormPane(
+    form: EventForm,
+    enabled: Boolean,
+    change: (EventForm) -> Unit,
+    below: @Composable () -> Unit,
+) {
     val scroll = rememberScrollState()
     Box(Modifier.width(420.dp).fillMaxHeight()) {
         Column(
             Modifier.verticalScroll(scroll).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Field("Title", form.title) { change(form.copy(title = it)) }
+            Field("Title", form.title, enabled) { change(form.copy(title = it)) }
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Switch(form.wholeDays, { change(form.copy(wholeDays = it)) })
+                Switch(form.wholeDays, { change(form.copy(wholeDays = it)) }, enabled = enabled)
                 Text("Whole days")
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Field("Starts", form.startDay, Modifier.weight(3f), hint = "15.01.2027") {
+                Field("Starts", form.startDay, enabled, Modifier.weight(3f), hint = "15.01.2027") {
                     change(form.copy(startDay = it))
                 }
                 if (!form.wholeDays) {
-                    Field("Time", form.startTime, Modifier.weight(2f), hint = "20:00") {
+                    Field("Time", form.startTime, enabled, Modifier.weight(2f), hint = "20:00") {
                         change(form.copy(startTime = it))
                     }
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Field("Ends (optional)", form.endDay, Modifier.weight(3f)) {
+                Field("Ends (optional)", form.endDay, enabled, Modifier.weight(3f)) {
                     change(form.copy(endDay = it))
                 }
                 if (!form.wholeDays) {
-                    Field("Time", form.endTime, Modifier.weight(2f)) {
+                    Field("Time", form.endTime, enabled, Modifier.weight(2f)) {
                         change(form.copy(endTime = it))
                     }
                 }
             }
-            Field("Place", form.place) { change(form.copy(place = it)) }
-            Field("Links, one per line", form.links, lines = 2) { change(form.copy(links = it)) }
-            Field("Note", form.note, lines = 3) { change(form.copy(note = it)) }
+            Field("Place", form.place, enabled) { change(form.copy(place = it)) }
+            Field("Links, one per line", form.links, enabled, lines = 2) {
+                change(form.copy(links = it))
+            }
+            Field("Note", form.note, enabled, lines = 3) { change(form.copy(note = it)) }
             below()
         }
         VerticalScrollbar(
@@ -326,6 +330,7 @@ private fun FormPane(form: EventForm, change: (EventForm) -> Unit, below: @Compo
 private fun Field(
     label: String,
     value: String,
+    enabled: Boolean,
     modifier: Modifier = Modifier.fillMaxWidth(),
     lines: Int = 1,
     hint: String? = null,
@@ -334,6 +339,7 @@ private fun Field(
     value,
     change,
     modifier,
+    enabled = enabled,
     label = { Text(label) },
     placeholder = hint?.let { { Quiet(it) } },
     singleLine = lines == 1,

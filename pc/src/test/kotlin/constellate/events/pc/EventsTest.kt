@@ -33,6 +33,8 @@ private class Flaky(var service: TrialService = TrialService()) : EventsService 
     var pagesLeft: Int? = null
     var answers = true
     var setBack = false
+    /** Set back even as seen from the start. */
+    var stillAhead = false
     var garbled = false
     var refusal: String? = null
     var puts = 0
@@ -48,7 +50,7 @@ private class Flaky(var service: TrialService = TrialService()) : EventsService 
     override suspend fun delete(id: Uuid) = service.delete(id)
 
     override suspend fun changes(after: Long): ChangesPage {
-        if (setBack && after > 0) throw CopyAhead()
+        if (setBack && after > 0 || stillAhead) throw CopyAhead()
         if (garbled) throw NotUnderstood()
         val all = service.changes(after)
         val left = pagesLeft ?: return all
@@ -201,6 +203,18 @@ class EventsTest {
             assertEquals(true, events.state.value.connected)
             assertEquals(false, events.state.value.notUnderstood)
         }
+
+    @Test
+    fun `a set-back reported even from the start keeps the copy`() = syncing { events ->
+        service.service.put(Uuid.generateV7(), FAIR)
+        nextSync()
+        service.stillAhead = true
+        nextSync()
+
+        assertEquals(true, events.state.value.notUnderstood)
+        assertEquals(null, events.state.value.oldCopy)
+        assertEquals(setOf("Imaginary fair"), events.titles())
+    }
 
     @Test
     fun `what the service refuses is told to the one who saves`() = syncing { events ->

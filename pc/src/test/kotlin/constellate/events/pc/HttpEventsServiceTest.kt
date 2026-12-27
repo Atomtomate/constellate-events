@@ -61,6 +61,8 @@ class HttpEventsServiceTest {
 
         service.put(walk, timed.copy(title = "Lantern walk, moved"))
         service.delete(fair)
+        // A second delete finds it gone, and that is done too.
+        service.delete(fair)
         val since = service.changes(written.next)
         assertEquals(listOf(walk, fair), since.items.map { it.id })
         assertEquals(listOf("Lantern walk, moved", null), since.items.map { it.event?.title })
@@ -101,6 +103,9 @@ class HttpEventsServiceTest {
         answer = 200 to "<p>Some other page</p>"
         val fair = Event("Imaginary fair", firstDay = LocalDate(2030, 4, 1))
         assertFailsWith<NotUnderstood> { foreign.put(Uuid.generateV7(), fair) }
+        answer = 409 to """{"error":{"code":"copy_ahead","message":"Too far."}}"""
+        assertFailsWith<NotUnderstood> { foreign.put(Uuid.generateV7(), fair) }
+        assertFailsWith<NotUnderstood> { foreign.delete(Uuid.generateV7()) }
         other.stop(0)
     }
 

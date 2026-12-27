@@ -5,6 +5,7 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
@@ -87,6 +88,8 @@ class EventsScreenTest {
         onNodeWithText("New event").assertIsNotEnabled()
         onNodeWithText("Show past events").assertIsNotEnabled()
         onNodeWithText("Cancel").assertIsNotEnabled()
+        onNodeWithText("Title").assertIsNotEnabled()
+        onNode(isToggleable()).assertIsNotEnabled()
 
         answer.complete("An invented failure.")
         waitForIdle()
