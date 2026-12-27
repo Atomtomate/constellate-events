@@ -103,12 +103,12 @@ fun EventsScreen(state: EventsState, actions: EventsActions, trial: Boolean = fa
                     if (past) "Past events" else "Coming up",
                     style = MaterialTheme.typography.headlineSmall,
                 )
-                TextButton({ past = !past }) {
+                TextButton({ past = !past }, enabled = !writing) {
                     Text(if (past) "Show coming events" else "Show past events")
                 }
                 Spacer(Modifier.weight(1f))
                 Quiet(if (trial) "Trial: nothing is kept" else freshness(state))
-                Button({ open(EventForm()) }) { Text("New event") }
+                Button({ open(EventForm()) }, enabled = !writing) { Text("New event") }
             }
             state.oldCopy?.let {
                 Text(
@@ -119,7 +119,8 @@ fun EventsScreen(state: EventsState, actions: EventsActions, trial: Boolean = fa
             }
             HorizontalDivider()
             Row(Modifier.weight(1f)) {
-                EventList(state, past, form.id, Modifier.weight(1f)) { id, event ->
+                // Leaving the form during a write would lose what the write answers.
+                EventList(state, past, form.id, !writing, Modifier.weight(1f)) { id, event ->
                     open(EventForm.of(id, event, state.zone))
                 }
                 VerticalDivider()
@@ -167,12 +168,14 @@ fun EventsScreen(state: EventsState, actions: EventsActions, trial: Boolean = fa
 /** How fresh the list is, in one line. */
 private fun freshness(state: EventsState): String {
     if (state.connected == null) return "Connecting…"
+    val failure = if (state.notUnderstood) "Answer not understood" else "No connection"
+    val advice = if (state.notUnderstood) "; the program may need an update" else ""
     val at = state.fetchedAt?.toLocalDateTime(state.zone)
-    if (at == null) return "No connection"
+    if (at == null) return failure + advice
     val today = state.now.toLocalDateTime(state.zone).date
     val day = if (at.date == today) "" else "${TYPED_DAY.format(at.date)}, "
     val since = day + TYPED_TIME.format(at.time)
-    return if (state.connected) "Up to date, $since" else "No connection since $since"
+    return if (state.connected) "Up to date, $since" else "$failure since $since$advice"
 }
 
 @Composable
@@ -180,6 +183,7 @@ private fun EventList(
     state: EventsState,
     past: Boolean,
     picked: Uuid,
+    enabled: Boolean,
     modifier: Modifier,
     pick: (Uuid, Event) -> Unit,
 ) {
@@ -206,7 +210,7 @@ private fun EventList(
                     )
                 }
                 items(events, key = { it.first.toString() }) { (id, event) ->
-                    EventRow(state, event, id == picked) { pick(id, event) }
+                    EventRow(state, event, id == picked, enabled) { pick(id, event) }
                 }
             }
         }
@@ -218,7 +222,13 @@ private fun EventList(
 }
 
 @Composable
-private fun EventRow(state: EventsState, event: Event, picked: Boolean, pick: () -> Unit) {
+private fun EventRow(
+    state: EventsState,
+    event: Event,
+    picked: Boolean,
+    enabled: Boolean,
+    pick: () -> Unit,
+) {
     val date = event.begins(state.zone).date
     Surface(
         color = if (picked) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
@@ -226,7 +236,8 @@ private fun EventRow(state: EventsState, event: Event, picked: Boolean, pick: ()
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
-            Modifier.clickable(onClick = pick).padding(horizontal = 12.dp, vertical = 10.dp),
+            Modifier.clickable(enabled, onClick = pick)
+                .padding(horizontal = 12.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {

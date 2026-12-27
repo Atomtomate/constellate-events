@@ -1,5 +1,6 @@
 package constellate.events.pc
 
+import com.sun.net.httpserver.HttpServer
 import constellate.events.Settings
 import constellate.events.standaloneEvents
 import io.ktor.server.engine.embeddedServer
@@ -7,6 +8,7 @@ import io.ktor.server.netty.Netty
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDate
 import org.testcontainers.postgresql.PostgreSQLContainer
+import java.net.InetSocketAddress
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
@@ -74,6 +76,32 @@ class HttpEventsServiceTest {
         val long = blank.copy(title = "Long", note = "x".repeat(4096))
         val size = assertFailsWith<Refused> { service.put(Uuid.generateV7(), long) }
         assertContains(size.message.orEmpty(), "4096")
+    }
+
+    @Test
+    fun `an answer that cannot be read is NotUnderstood`(): Unit = runBlocking {
+        var answer = 200 to ""
+        val other = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+        other.createContext("/") {
+            it.sendResponseHeaders(answer.first, 0)
+            it.responseBody.use { body -> body.write(answer.second.toByteArray()) }
+        }
+        other.start()
+        val foreign = HttpEventsService("http://127.0.0.1:${other.address.port}")
+        val unreadable = listOf(
+            200 to "<p>Some other page</p>",
+            200 to """{"items":[],"next":0,"more":false,"colour":"red"}""",
+            404 to "<p>Nothing here</p>",
+            404 to """{"error":{"code":"not_found","message":"No such event."}}""",
+        )
+        for (next in unreadable) {
+            answer = next
+            assertFailsWith<NotUnderstood> { foreign.changes(0) }
+        }
+        answer = 200 to "<p>Some other page</p>"
+        val fair = Event("Imaginary fair", firstDay = LocalDate(2030, 4, 1))
+        assertFailsWith<NotUnderstood> { foreign.put(Uuid.generateV7(), fair) }
+        other.stop(0)
     }
 
     @Test

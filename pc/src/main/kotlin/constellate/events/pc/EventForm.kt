@@ -1,5 +1,6 @@
 package constellate.events.pc
 
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
@@ -7,6 +8,7 @@ import kotlinx.datetime.TransitionHandler
 import kotlinx.datetime.atTime
 import kotlinx.datetime.format.Padding
 import kotlinx.datetime.format.char
+import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import kotlin.uuid.Uuid
@@ -52,7 +54,10 @@ data class EventForm(
     val wholeDays: Boolean = false,
     val startDay: String = "",
     val startTime: String = "",
-    /** Left empty beside an end time, the event ends on its first day. */
+    /**
+     * Left empty beside an end time, the event ends on its first day, or on the next one if that
+     * time is earlier than the start's.
+     */
     val endDay: String = "",
     val endTime: String = "",
     val place: String = "",
@@ -71,10 +76,13 @@ data class EventForm(
             val last = if (endDay.isBlank()) null else day(endDay, "end")
             return dateless.copy(firstDay = first, lastDay = last)
         }
-        val startsAt = instant(first, time(startTime, "start"), zone)
+        val from = time(startTime, "start")
+        val startsAt = instant(first, from, zone)
         if (endDay.isBlank() && endTime.isBlank()) return dateless.copy(startsAt = startsAt)
-        val last = if (endDay.isBlank()) first else day(endDay, "end")
-        val endsAt = instant(last, time(endTime, "end"), zone)
+        val typedLast = if (endDay.isBlank()) null else day(endDay, "end")
+        val until = time(endTime, "end")
+        val last = typedLast ?: if (until < from) first.plus(1, DateTimeUnit.DAY) else first
+        val endsAt = instant(last, until, zone)
         return dateless.copy(startsAt = startsAt, endsAt = endsAt)
     }
 

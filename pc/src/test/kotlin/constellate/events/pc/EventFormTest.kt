@@ -45,6 +45,20 @@ class EventFormTest {
     }
 
     @Test
+    fun `an end time earlier than the start is on the next day, unless a date is typed`() {
+        val night = EventForm(
+            title = "Night hike",
+            startDay = "31.01.2027",
+            startTime = "22:00",
+            endTime = "01:00",
+        )
+
+        assertEquals(instant("2027-02-01T00:00:00Z"), night.event(BERLIN).endsAt)
+        val typed = night.copy(endDay = "31.01.2027")
+        assertEquals(instant("2027-01-31T00:00:00Z"), typed.event(BERLIN).endsAt)
+    }
+
+    @Test
     fun `whole days have no time, and blank fields are left out`() {
         val days = EventForm(
             title = " Imaginary fair ",

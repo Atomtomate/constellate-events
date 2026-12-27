@@ -22,6 +22,9 @@ interface EventsService {
     suspend fun changes(after: Long): ChangesPage
 }
 
+/** Something answered, but not in a way this program understands. */
+class NotUnderstood(cause: Throwable? = null) : IOException(cause)
+
 /** The service said no; its message is for a person. */
 class Refused(message: String) : Exception(message)
 
@@ -35,7 +38,8 @@ class HttpEventsService(address: String) : EventsService {
 
     override suspend fun put(id: Uuid, event: Event) {
         val body = BodyPublishers.ofString(Json.encodeToString(event))
-        send(request("/events/$id").PUT(body))
+        // Read too, so that a success from something else does not count as saved.
+        read<Event>(send(request("/events/$id").PUT(body)))
     }
 
     override suspend fun delete(id: Uuid) {
@@ -43,10 +47,17 @@ class HttpEventsService(address: String) : EventsService {
     }
 
     override suspend fun changes(after: Long): ChangesPage =
-        Json.decodeFromString(send(request("/changes?after=$after&limit=200")))
+        read(send(request("/changes?after=$after&limit=200")))
 
     private fun request(path: String) =
         HttpRequest.newBuilder(URI(base + path)).timeout(Duration.ofSeconds(10))
+
+    // Strict: a field that was skipped here would be gone after the next save.
+    private inline fun <reified T> read(body: String): T = try {
+        Json.decodeFromString<T>(body)
+    } catch (e: IllegalArgumentException) {
+        throw NotUnderstood(e)
+    }
 
     /** The body of a success; every other answer is thrown. */
     private suspend fun send(request: HttpRequest.Builder): String {
@@ -54,10 +65,10 @@ class HttpEventsService(address: String) : EventsService {
         val status = answer.statusCode()
         if (status in 200..299) return answer.body()
         if (status >= 500) throw IOException("The service answered $status.")
-        val error = Json.decodeFromString<ErrorBody>(answer.body()).error
+        val error = read<ErrorBody>(answer.body()).error
         if (error.code == "rule_violated" || status == 413) throw Refused(error.message)
         if (error.code == "copy_ahead") throw CopyAhead()
-        error("The service answered $status ${error.code}: ${error.message}")
+        throw NotUnderstood()
     }
 }
 

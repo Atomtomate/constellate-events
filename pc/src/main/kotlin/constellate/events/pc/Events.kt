@@ -30,6 +30,8 @@ data class EventsState(
     val connected: Boolean?,
     /** Where the copy lies that was set aside after the service had been set back. */
     val oldCopy: Path? = null,
+    /** Whether the last try was answered in a way the program does not understand. */
+    val notUnderstood: Boolean = false,
 )
 
 /** When the event begins on the clock of [zone]; whole days begin at midnight. */
@@ -98,6 +100,9 @@ class Events(
                 null
             } catch (e: Refused) {
                 e.message
+            } catch (_: NotUnderstood) {
+                "The answer was not understood, so this may not have arrived. " +
+                    "The program may need an update."
             } catch (_: IOException) {
                 "No answer from the service, so this may not have arrived. Try again."
             }
@@ -108,6 +113,7 @@ class Events(
 
     private suspend fun sync() = withContext(io) {
         var setBack = false
+        var notUnderstood = false
         // Every page is here before the copy changes, so it never holds half of them.
         val changes = try {
             try {
@@ -116,7 +122,8 @@ class Events(
                 setBack = true
                 everyChangeAfter(0)
             }
-        } catch (_: IOException) {
+        } catch (e: IOException) {
+            notUnderstood = e is NotUnderstood
             null
         }
         val now = Clock.System.now()
@@ -127,6 +134,7 @@ class Events(
         }
         current.value = EventsState(
             copy.events(), zone, now, copy.fetchedAt(), connected = changes != null, oldCopy,
+            notUnderstood,
         )
     }
 

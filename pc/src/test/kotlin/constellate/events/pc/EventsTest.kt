@@ -15,6 +15,7 @@ import java.io.IOException
 import java.nio.file.Path
 import kotlin.io.path.exists
 import kotlin.test.Test
+import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.time.Duration.Companion.minutes
@@ -32,11 +33,15 @@ private class Flaky(var service: TrialService = TrialService()) : EventsService 
     var pagesLeft: Int? = null
     var answers = true
     var setBack = false
+    var garbled = false
+    var refusal: String? = null
     var puts = 0
 
     override suspend fun put(id: Uuid, event: Event) {
         puts++
         if (!answers) throw IOException("cut off")
+        if (garbled) throw NotUnderstood()
+        refusal?.let { throw Refused(it) }
         service.put(id, event)
     }
 
@@ -44,6 +49,7 @@ private class Flaky(var service: TrialService = TrialService()) : EventsService 
 
     override suspend fun changes(after: Long): ChangesPage {
         if (setBack && after > 0) throw CopyAhead()
+        if (garbled) throw NotUnderstood()
         val all = service.changes(after)
         val left = pagesLeft ?: return all
         if (left == 0) throw IOException("cut off")
@@ -169,5 +175,41 @@ class EventsTest {
         // Saving again is the person's doing, and writes the same event.
         assertEquals(null, events.save(form))
         assertEquals(setOf(form.id), events.state.value.events.keys)
+    }
+
+    @Test
+    fun `an answer that is not understood keeps the list, and is tried again`() =
+        syncing { events ->
+            service.service.put(Uuid.generateV7(), FAIR)
+            nextSync()
+
+            // Also as the second fetch, the one from the start after a set-back.
+            service.garbled = true
+            service.setBack = true
+            nextSync()
+
+            assertEquals(false, events.state.value.connected)
+            assertEquals(true, events.state.value.notUnderstood)
+            assertEquals(null, events.state.value.oldCopy)
+            assertEquals(setOf("Imaginary fair"), events.titles())
+            val form = EventForm(title = "Kite day", wholeDays = true, startDay = "01.07.2030")
+            assertContains(events.save(form).orEmpty(), "not understood")
+
+            service.garbled = false
+            service.setBack = false
+            nextSync()
+            assertEquals(true, events.state.value.connected)
+            assertEquals(false, events.state.value.notUnderstood)
+        }
+
+    @Test
+    fun `what the service refuses is told to the one who saves`() = syncing { events ->
+        service.service.put(Uuid.generateV7(), FAIR)
+        nextSync()
+        service.refusal = "An invented refusal."
+        val form = EventForm(title = "Kite day", wholeDays = true, startDay = "01.07.2030")
+
+        assertEquals("An invented refusal.", events.save(form))
+        assertEquals(setOf("Imaginary fair"), events.titles())
     }
 }

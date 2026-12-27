@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.v2.runComposeUiTest
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlin.test.Test
@@ -24,9 +25,12 @@ private class Recorded : EventsActions {
     val saved = mutableListOf<EventForm>()
     val deleted = mutableListOf<Uuid>()
 
+    /** Keeps a save running until this is completed. */
+    var running: CompletableDeferred<String?>? = null
+
     override suspend fun save(form: EventForm): String? {
         saved += form
-        return null
+        return running?.await()
     }
 
     override suspend fun delete(id: Uuid): String? {
@@ -71,6 +75,22 @@ class EventsScreenTest {
 
         onNodeWithText("Save").assertIsNotEnabled()
         onNodeWithText("Delete").assertIsNotEnabled()
+    }
+
+    @Test
+    fun `while a save runs, the form cannot be left`() = screen(connected = true) { actions ->
+        val answer = CompletableDeferred<String?>()
+        actions.running = answer
+        onNodeWithText("Save").performClick()
+
+        onNodeWithText("Sock swap").assertIsNotEnabled()
+        onNodeWithText("New event").assertIsNotEnabled()
+        onNodeWithText("Show past events").assertIsNotEnabled()
+
+        answer.complete("An invented failure.")
+        waitForIdle()
+        onNodeWithText("An invented failure.").assertExists()
+        onNodeWithText("Sock swap").assertIsEnabled()
     }
 
     @Test
