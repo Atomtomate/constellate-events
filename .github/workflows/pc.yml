@@ -1,0 +1,65 @@
+name: PC program
+
+# The tests of the program on the PC, and its package for Windows. One test runs the program against
+# the real service, so a change to `service/` runs them too: that is what notices when the two no
+# longer fit. The package can be downloaded from the run's page, by anyone signed in to GitHub.
+
+on:
+  pull_request:
+    paths:
+      - "pc/**"
+      - "service/**"
+      - ".github/workflows/pc.yml"
+  push:
+    branches: [main]
+    paths:
+      - "pc/**"
+      - "service/**"
+      - ".github/workflows/pc.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # Each merge to main is the only run that will ever vouch for it, so none is cancelled there.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    working-directory: pc
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+      - run: ./gradlew test
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+      # Git checks gradlew.bat out with the wrong line ends for cmd.
+      - run: ./gradlew createDistributable
+        shell: bash
+      - name: Add a second start file, for trying the program without a server
+        shell: bash
+        run: |
+          printf 'start "" "%%~dp0Constellate Events.exe" --trial\r\n' \
+            > "build/compose/binaries/main/app/Constellate Events/Try with made-up events.cmd"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: constellate-events-windows
+          path: pc/build/compose/binaries/main/app
+          if-no-files-found: error
