@@ -153,10 +153,6 @@ class EventsTest {
             """{"title": " ", $day}""",
             """{"title": "x", $day, $time}""",
             """{"title": "x"}""",
-            """{"title": "x", $day, "ends_at": "2030-01-02T11:00:00Z"}""",
-            """{"title": "x", $time, "ends_at": "2030-01-02T09:00:00Z"}""",
-            """{"title": "x", $time, "last_day": "2030-01-03"}""",
-            """{"title": "x", $day, "last_day": "2030-01-01"}""",
             """{"title": "x", $day, "links": ["ftp://example.org/x"]}""",
             """{"title": "x", $day, "links": ["not an address"]}""",
             """{"title": "x", $day, "note": "a\u0000b"}""",
@@ -166,6 +162,17 @@ class EventsTest {
         )
         for (body in broken) {
             assertEquals(422 to "rule_violated", put(WALK, body).statusAndCode(), body)
+        }
+        // The program on the PC shows these word for word.
+        val inWords = mapOf(
+            """$day, "ends_at": "2030-01-02T11:00:00Z"""" to "An end time needs a start time.",
+            """$time, "ends_at": "2030-01-02T09:00:00Z"""" to "The end is before the start.",
+            """$time, "last_day": "2030-01-03"""" to "A last day needs a first day.",
+            """$day, "last_day": "2030-01-01"""" to "The last day is before the first day.",
+        )
+        for ((dates, message) in inWords) {
+            val error = put(WALK, """{"title": "x", $dates}""").json().getValue("error").jsonObject
+            assertEquals("rule_violated" to message, error.text("code") to error.text("message"))
         }
         val notVersionSeven = put("01900000-0000-4000-8000-000000000001", WHOLE_DAYS)
         assertEquals(422 to "rule_violated", notVersionSeven.statusAndCode())
@@ -365,6 +372,7 @@ class EventsTest {
         fun allows(event: String, requestId: Boolean = true): Boolean {
             val answer = SimpleResponse.Builder.status(200)
                 .withContentType("application/json")
+                .withHeader("Cache-Control", "no-store")
                 .withBody(
                     """{"items": [{"id": "$WALK", "revision": 1, "event": $event}],
                         "next": 1, "more": false}""",

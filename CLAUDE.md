@@ -56,17 +56,23 @@ One line each, dated. A decision that needs its reasons argued gets a file under
   others, and its `CLAUDE.md` names this rule (the owner, 2026-12-26). Here: [`ROLE.md`](ROLE.md).
 - Birthdays, and other dates that belong to a person, are Contacts'; the calendar only shows them
   and passes them on (the owner, 2026-12-26).
-- Events is the broker for what has a date in the other programs: board game evenings, video game
-  sessions, concerts, invitations from contacts, birthdays, reminders to write to someone (the
-  owner, 2026-12-26). How they hand it over is not designed yet.
-- The hub, the one program on the owner's PC (Windows), keeps running, and the events' part in it
+- Events brings together what has a date in the other programs, and passes it on: board game
+  evenings, video game sessions, concerts, invitations from contacts, birthdays, reminders to write
+  to someone (the owner, 2026-12-26). They reach it over the message broker; their form is not
+  designed yet.
+- Events serves the calendar address that other calendars read (the owner, 2026-12-27).
+- The hub, the program on the owner's PC (Windows), keeps running, and the events' part in it
   most likely does too. What the hub is and does is settled in Constellate, not here (the owner,
   2026-12-26).
-- What binds every service of Constellate binds this one:
-  [ADR-0006](https://github.com/Atomtomate/constellate/blob/main/docs/adr/0006-a-core-with-topic-services.md)
-  (HTTP with JSON against a committed OpenAPI file that the build checks; its own data, which no
-  other part reads; one language per deployable; the calendar feed only under an unguessable token)
-  and the
+- The owner's server and PC have an operations session of their own; what this project needs from
+  either is asked there (the owner, 2026-12-27).
+- What every project of Constellate shares binds this one: the decisions of the
+  [general design](https://github.com/Atomtomate/constellate/blob/main/docs/design/general.md) (the
+  owner, 2026-12-27), and what the table in
+  [ADR-0007](https://github.com/Atomtomate/constellate/blob/main/docs/adr/0007-separate-apps-over-a-broker.md)
+  marks as staying.
+- This service's own interface is HTTP with JSON, against a committed OpenAPI file that the build
+  checks, and keeps Constellate's
   [conventions](https://github.com/Atomtomate/constellate/blob/main/docs/03-architecture.md#conventions)
   for errors, request ids, paging and times.
 

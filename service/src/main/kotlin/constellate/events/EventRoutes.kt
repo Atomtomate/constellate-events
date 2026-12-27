@@ -1,10 +1,12 @@
 package constellate.events
 
+import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.ApplicationCall
 import io.ktor.server.plugins.BadRequestException
 import io.ktor.server.plugins.bodylimit.RequestBodyLimit
 import io.ktor.server.request.receiveText
+import io.ktor.server.response.header
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.delete
@@ -39,6 +41,7 @@ fun Route.eventRoutes(store: EventStore) {
         val changes = store.changes(after, limit + 1)
         val items = changes.take(limit)
         val next = items.lastOrNull()?.revision ?: after
+        call.response.header(HttpHeaders.CacheControl, "no-store")
         call.respond(ChangesPage(items, next, more = changes.size > limit))
     }
 }
