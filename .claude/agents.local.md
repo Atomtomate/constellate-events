@@ -9,7 +9,8 @@ plan fills it; an agent that needs it reports that instead of inventing an answe
 | Agent | Owns | Never touches |
 |-------|------|---------------|
 | `impl-backend` | `service/`, its migrations, SQL and contract included | everything else |
-| `impl-database`, `impl-frontend` | not used: the service is one small program, and has no client here | |
+| `impl-frontend` | `pc/`, the program on the owner's PC, its copy's SQL included | everything else |
+| `impl-database` | not used: the service is one small program | |
 
 `scripts/`, `.githooks/`, `.github/`, the documents and this file belong to the session.
 
@@ -31,6 +32,15 @@ comes with the first use case that is more than one call to the store.
 - The routes read the request, call those, and write the answer. They hold no rule.
 - `Application.events` holds what is the service's own, and `Main.kt` puts around it what belongs to
   a whole application (JSON, errors, request ids, the log), so that the core could take it in.
+
+For `pc/`, by file. The four places are the shared design's app framework.
+
+- Message: `EventsService.kt` holds the only HTTP. `Event.kt` has the contract's shapes and no rules:
+  the service says what it refuses, and the program shows it.
+- Database: `EventsCopy.kt` holds the only SQL.
+- Core logic: `Events.kt` syncs, saves and deletes, and is the only one to call the two above.
+  `EventForm.kt` turns typed text into an event. Neither draws.
+- UI: `EventsScreen.kt` gets a state and actions, and knows no window, so that the hub can show it.
 
 ## Where direction and the record live
 
@@ -102,6 +112,10 @@ job is in [`scripts/README.md`](../scripts/README.md).
 The service is Kotlin on a JDK 21. `./gradlew test` in `service/` runs its tests, which need Docker
 for their Postgres. They are not in `gates.py`, so that a commit does not wait for them;
 `service.yml` runs them on GitHub.
+
+The program is Kotlin with Compose for the desktop, a Gradle build of its own. `./gradlew test` in
+`pc/` runs its tests; one starts the real service from `service/`, so they need Docker too.
+`pc.yml` runs them when either folder changes, and builds the package for Windows.
 
 ## The running stack, and walking the product
 
