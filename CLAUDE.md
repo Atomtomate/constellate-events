@@ -3,7 +3,7 @@
 The events, the calendar and the to-do list of
 [Constellate](https://github.com/Atomtomate/constellate), its owner's personal system: enter an
 event or a to-do, and see what is coming. It is one service of that system, in a repository of its
-own. Nothing is built yet; the first piece is being chosen with the owner.
+own. What there is so far: the service that keeps the events.
 
 ## Nothing private in here
 
@@ -46,6 +46,21 @@ One line each, dated. A decision that needs its reasons argued gets a file under
 
 - Events, calendar and to-dos are a project of their own, with this repository (the owner,
   2026-12-26).
+- The service on the owner's server holds the one true copy. A program on their PC keeps a copy of
+  its own up to date over the service's contract, never by reading its database, and can only read
+  while offline (the owner, 2026-12-26).
+- Music and Contacts are projects of their own from the start, so that a change finds its place (the
+  owner, 2026-12-26).
+- Every project of Constellate has a `ROLE.md` that says what it holds and what it leaves to the
+  others, and its `CLAUDE.md` names this rule (the owner, 2026-12-26). Here: [`ROLE.md`](ROLE.md).
+- Birthdays, and other dates that belong to a person, are Contacts'; the calendar only shows them
+  and passes them on (the owner, 2026-12-26).
+- Events is the broker for what has a date in the other programs: board game evenings, video game
+  sessions, concerts, invitations from contacts, birthdays, reminders to write to someone (the
+  owner, 2026-12-26). How they hand it over is not designed yet.
+- The hub, the one program on the owner's PC (Windows), keeps running, and the events' part in it
+  most likely does too. What the hub is and does is settled in Constellate, not here (the owner,
+  2026-12-26).
 - What binds every service of Constellate binds this one:
   [ADR-0006](https://github.com/Atomtomate/constellate/blob/main/docs/adr/0006-a-core-with-topic-services.md)
   (HTTP with JSON against a committed OpenAPI file that the build checks; its own data, which no
@@ -58,11 +73,13 @@ One line each, dated. A decision that needs its reasons argued gets a file under
 
 | Path | What |
 |---|---|
+| `ROLE.md` | What this project holds, and what it leaves to the others. |
+| `service/` | The events service: its contract (`openapi.yaml`), code and tests. |
 | `scripts/` | The checks, and what makes a checkout ready: [`scripts/README.md`](scripts/README.md). |
 | `docs/friction/` | One note per time the way of working failed an agent. |
 | `.claude/agents/` | The shared agents, a submodule. Changed in `Atomtomate/agents`, never here. |
 | `.claude/agents.local.md` | This project's answers to them. |
-| `.githooks/` | `post-checkout` fills the submodule; `pre-commit` runs the build's checks. |
+| `.githooks/` | `post-checkout` fills the submodule; `pre-commit` runs `scripts/gates.py`. |
 
 ## Style
 

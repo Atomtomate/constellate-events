@@ -1,5 +1,5 @@
-"""Run the checks the build runs, before a commit does. `scripts/tests/test_checks.py` holds this
-list to `.github/workflows/record.yml`.
+"""Run the checks of `.github/workflows/record.yml`, before a commit does.
+`scripts/tests/test_checks.py` holds this list to that file.
 """
 
 import shlex

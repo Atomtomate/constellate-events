@@ -6,17 +6,31 @@ plan fills it; an agent that needs it reports that instead of inventing an answe
 
 ## File ownership
 
-Not yet: there is no code, and the first piece's plan draws the map. `scripts/`, `.githooks/`,
-`.github/`, the documents and this file belong to the session, never to a specialist.
+| Agent | Owns | Never touches |
+|-------|------|---------------|
+| `impl-backend` | `service/`, its migrations, SQL and contract included | everything else |
+| `impl-database`, `impl-frontend` | not used: the service is one small program, and has no client here | |
+
+`scripts/`, `.githooks/`, `.github/`, the documents and this file belong to the session.
 
 ## The contract, and the order
 
-Not yet. It will be one OpenAPI file, committed and checked by the build (root
-[`CLAUDE.md`](../CLAUDE.md#decisions)).
+`service/openapi.yaml`, written by hand before the code, and checked against the service's answers by
+its tests. A change to what the service answers changes it in the same commit. Removing or renaming
+anything in it breaks the program on the owner's PC.
 
 ## The architecture standard
 
-Not yet. Until the first piece writes one, read the imports.
+For `service/`, by file. It departs from
+[ADR-0006](https://github.com/Atomtomate/constellate/blob/main/docs/adr/0006-a-core-with-topic-services.md)'s
+point 3 in having no service layer, since nothing would stand between a route and the store; one
+comes with the first use case that is more than one call to the store.
+
+- `Event.kt` and `Calendar.kt` hold the rules and the calendar's text, and know neither HTTP nor SQL.
+- `EventStore.kt` holds the only SQL, and knows no HTTP.
+- The routes read the request, call those, and write the answer. They hold no rule.
+- `Application.events` holds what is the service's own, and `Main.kt` puts around it what belongs to
+  a whole application (JSON, errors, request ids, the log), so that the core could take it in.
 
 ## Where direction and the record live
 
@@ -82,8 +96,12 @@ None yet.
 
 ## Toolchain
 
-`python scripts/gates.py` runs what the build runs; the commit hook runs it too. Each script's job is
-in [`scripts/README.md`](../scripts/README.md). The language of the service: not yet.
+`python scripts/gates.py` runs the checks of `record.yml`; the commit hook runs it too. Each script's
+job is in [`scripts/README.md`](../scripts/README.md).
+
+The service is Kotlin on a JDK 21. `./gradlew test` in `service/` runs its tests, which need Docker
+for their Postgres. They are not in `gates.py`, so that a commit does not wait for them;
+`service.yml` runs them on GitHub.
 
 ## The running stack, and walking the product
 

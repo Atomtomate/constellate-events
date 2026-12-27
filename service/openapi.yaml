@@ -1,0 +1,264 @@
+openapi: 3.0.3
+info:
+  title: Constellate events
+  version: 0.1.0
+  description: >-
+    The events service's contract (ADR-0006). Written first and checked against the service in CI
+    (service/src/test). Paths are relative to the service's base, /events. There is no sign-in: only
+    the calendar address may be reachable from outside.
+servers:
+  - url: /events
+paths:
+  /health:
+    get:
+      operationId: health
+      summary: The process is up
+      description: Touches nothing but the process itself.
+      responses:
+        "200":
+          description: Up.
+          headers:
+            X-Request-ID:
+              $ref: "#/components/headers/X-Request-ID"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+        default:
+          $ref: "#/components/responses/Error"
+  /events/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: Minted by the caller as a UUIDv7.
+        schema:
+          type: string
+          format: uuid
+    put:
+      operationId: putEvent
+      summary: Create or replace one event
+      description: >-
+        The event is replaced whole, so repeating a call that got no answer is safe. The last write
+        wins. On a deleted id it brings the event back.
+      requestBody:
+        description: At most 4096 bytes; a larger one is a 413 `invalid_request`.
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Event"
+      responses:
+        "200":
+          description: The event as kept.
+          headers:
+            X-Request-ID:
+              $ref: "#/components/headers/X-Request-ID"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Event"
+        "413":
+          $ref: "#/components/responses/Error"
+        "422":
+          $ref: "#/components/responses/Error"
+        default:
+          $ref: "#/components/responses/Error"
+    delete:
+      operationId: deleteEvent
+      summary: Delete one event
+      description: Repeating it is safe.
+      responses:
+        "204":
+          description: The event is deleted.
+          headers:
+            X-Request-ID:
+              $ref: "#/components/headers/X-Request-ID"
+        "404":
+          $ref: "#/components/responses/Error"
+        "422":
+          $ref: "#/components/responses/Error"
+        default:
+          $ref: "#/components/responses/Error"
+  /changes:
+    get:
+      operationId: changes
+      summary: Every event changed after a revision
+      description: >-
+        In the order of the changes, each event once, as it stands now. A caller keeps `next` for
+        good and passes it as `after` the next time. After a backup of the service has been
+        restored, revisions start again from an earlier number: the caller throws its copy away and
+        fetches it anew, from 0. An `after` beyond the last revision says so as a 409 `copy_ahead`.
+        A caller that first asks when the numbers have caught up again is not told, so a restore
+        means throwing the copy away either way.
+      parameters:
+        - name: after
+          in: query
+          description: The last revision the caller has; 0 gives everything.
+          schema:
+            type: integer
+            format: int64
+            minimum: 0
+            default: 0
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+            default: 50
+      responses:
+        "200":
+          description: One page of changes.
+          headers:
+            X-Request-ID:
+              $ref: "#/components/headers/X-Request-ID"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChangesPage"
+        "409":
+          $ref: "#/components/responses/Error"
+        "422":
+          $ref: "#/components/responses/Error"
+        default:
+          $ref: "#/components/responses/Error"
+  /calendar/{token}.ics:
+    get:
+      operationId: calendar
+      summary: All events as iCalendar
+      description: >-
+        For the calendars that subscribe. The token is the only thing that guards it. A wrong token
+        is the same 404 as an unknown path.
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: One calendar with every event that is not deleted.
+          headers:
+            X-Request-ID:
+              $ref: "#/components/headers/X-Request-ID"
+          content:
+            text/calendar:
+              schema:
+                type: string
+        "404":
+          $ref: "#/components/responses/Error"
+        default:
+          $ref: "#/components/responses/Error"
+components:
+  responses:
+    Error:
+      description: Any failure, in the one envelope.
+      headers:
+        X-Request-ID:
+          $ref: "#/components/headers/X-Request-ID"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorBody"
+  headers:
+    X-Request-ID:
+      description: An opaque id minted for each request and written on every log line it causes.
+      required: true
+      schema:
+        type: string
+  schemas:
+    Health:
+      type: object
+      required: [status]
+      additionalProperties: false
+      properties:
+        status:
+          type: string
+          enum: [ok]
+    Event:
+      description: >-
+        Something with a date: a time, or whole days. Exactly one of `starts_at` and `first_day` is
+        given, and an end only beside its own start and not before it. No text holds the NUL
+        character, and years run from 0001 to 9998. A field without a value is left out.
+      type: object
+      required: [title]
+      additionalProperties: false
+      properties:
+        title:
+          type: string
+          description: Not blank.
+        starts_at:
+          type: string
+          format: date-time
+          description: An instant in UTC; an answer ends in Z.
+        ends_at:
+          type: string
+          format: date-time
+          description: As `starts_at`.
+        first_day:
+          type: string
+          format: date
+        last_day:
+          type: string
+          format: date
+          description: The last day of the event, included.
+        place:
+          type: string
+        note:
+          type: string
+        links:
+          type: array
+          description: Web addresses, http or https.
+          items:
+            type: string
+    Change:
+      description: One event as it stands since a revision, or its deletion.
+      type: object
+      required: [id, revision, event]
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        revision:
+          type: integer
+          format: int64
+        event:
+          description: Null when the event is deleted.
+          type: object
+          nullable: true
+          allOf:
+            - $ref: "#/components/schemas/Event"
+    ChangesPage:
+      type: object
+      required: [items, next, more]
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Change"
+        next:
+          type: integer
+          format: int64
+          description: What to pass as `after` the next time.
+        more:
+          type: boolean
+          description: Whether more changes are waiting after `next`.
+    ErrorBody:
+      description: The one shape every error leaves in (docs/03-architecture.md, Conventions).
+      type: object
+      required: [error]
+      additionalProperties: false
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          additionalProperties: false
+          properties:
+            code:
+              type: string
+              enum: [not_found, invalid_request, internal_error, rule_violated, copy_ahead]
+            message:
+              type: string
