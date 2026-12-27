@@ -206,6 +206,14 @@ class Git(unittest.TestCase):
                 self.assertNotIn('["git"', file.read_text("utf-8"), file.name)
 
 
+class Private(unittest.TestCase):
+    def test_the_owners_data_and_secrets_stay_out_in_every_folder(self):
+        names = ["calendar.ics", "contacts.vcf", "export.csv", "copy.sqlite", "book.db", ".env"]
+        paths = [folder + name for folder in ("", "service/src/tests/") for name in names]
+        found = git_cmd.run("check-ignore", "--no-index", *paths, cwd=ROOT).stdout.split()
+        self.assertEqual(found, paths)
+
+
 class Ready(unittest.TestCase):
     def test_the_hooks_are_on_over_what_the_worktree_was_told_before(self):
         with tempfile.TemporaryDirectory() as root:
