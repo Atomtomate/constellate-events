@@ -65,14 +65,11 @@ One line each, dated. A decision that needs its reasons argued gets a file under
   2026-12-26).
 - The owner's server and PC have an operations session of their own; what this project needs from
   either is asked there (the owner, 2026-12-27).
-- What every project of Constellate shares binds this one: the
-  [general design](https://github.com/Atomtomate/constellate/blob/main/docs/design/general.md)'s
-  decisions. The projects run alone and cooperate over a broker, NATS with JetStream; how an
-  interface reaches its own data is each project's choice (the owner, 2026-12-27).
-- What the table in
+- What every project of Constellate shares binds this one: the decisions of the
+  [general design](https://github.com/Atomtomate/constellate/blob/main/docs/design/general.md) (the
+  owner, 2026-12-27), and what the table in
   [ADR-0007](https://github.com/Atomtomate/constellate/blob/main/docs/adr/0007-separate-apps-over-a-broker.md)
-  marks as staying binds too: here, its own data, which no other project reads; one language per
-  deployable; and the calendar feed only under an unguessable token.
+  marks as staying.
 - This service's own interface is HTTP with JSON, against a committed OpenAPI file that the build
   checks, and keeps Constellate's
   [conventions](https://github.com/Atomtomate/constellate/blob/main/docs/03-architecture.md#conventions)

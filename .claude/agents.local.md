@@ -21,16 +21,14 @@ anything in it breaks the program on the owner's PC.
 
 ## The architecture standard
 
-For `service/`, by file. It departs from
-[ADR-0006](https://github.com/Atomtomate/constellate/blob/main/docs/adr/0006-a-core-with-topic-services.md)'s
-point 3 in having no service layer, since nothing would stand between a route and the store; one
-comes with the first use case that is more than one call to the store.
+For `service/`, by file. There is no service layer, since nothing would stand between a route and the
+store; one comes with the first use case that is more than one call to the store.
 
 - `Event.kt` and `Calendar.kt` hold the rules and the calendar's text, and know neither HTTP nor SQL.
 - `EventStore.kt` holds the only SQL, and knows no HTTP.
 - The routes read the request, call those, and write the answer. They hold no rule.
 - `Application.events` holds what is the service's own, and `Main.kt` puts around it what belongs to
-  a whole application (JSON, errors, request ids, the log), so that the core could take it in.
+  a whole application (JSON, errors, request ids, the log).
 
 ## Where direction and the record live
 
