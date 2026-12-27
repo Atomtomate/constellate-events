@@ -61,8 +61,8 @@ class HttpEventsServiceTest {
 
         service.put(walk, timed.copy(title = "Lantern walk, moved"))
         service.delete(fair)
-        // A second delete finds it gone, and that is done too.
-        service.delete(fair)
+        // Of an id it never kept the service says not found, and that is done too.
+        service.delete(Uuid.generateV7())
         val since = service.changes(written.next)
         assertEquals(listOf(walk, fair), since.items.map { it.id })
         assertEquals(listOf("Lantern walk, moved", null), since.items.map { it.event?.title })

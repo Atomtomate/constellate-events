@@ -67,7 +67,7 @@ class HttpEventsService(address: String) : EventsService {
         if (status >= 500) throw IOException("The service answered $status.")
         val error = read<ErrorBody>(answer.body()).error
         val method = answer.request().method()
-        // Gone already, which is what a delete is for.
+        // The service never had it, so nothing is left to delete.
         if (method == "DELETE" && status == 404 && error.code == "not_found") return ""
         if (error.code == "rule_violated" || status == 413) throw Refused(error.message)
         // Only the changes can be asked from too far on.
