@@ -12,7 +12,8 @@ plan fills it; an agent that needs it reports that instead of inventing an answe
 | `impl-frontend` | `pc/`, the program on the owner's PC, its copy's SQL included | everything else |
 | `impl-database` | not used: the service is one small program | |
 
-`scripts/`, `.githooks/`, `.github/`, the documents and this file belong to the session.
+`scripts/`, `.githooks/`, `.github/`, the documents and this file belong to the session. `deploy/`
+belongs to the operations session, which keeps the owner's server for all their projects.
 
 ## The contract, and the order
 
@@ -120,4 +121,6 @@ The program is Kotlin with Compose for the desktop, a Gradle build of its own. `
 
 ## The running stack, and walking the product
 
-There is none. `ops` and `qa` have nothing to work on yet.
+On the owner's server, as [`deploy/README.md`](../deploy/README.md) sets it up; what each night
+did is in `deploy/update.log` there. No session reaches the server: the owner runs what has to be
+run there. `ops` and `qa` have nothing to work on yet.

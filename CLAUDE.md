@@ -75,6 +75,10 @@ One line each, dated. A decision that needs its reasons argued gets a file under
   checks, and keeps Constellate's
   [conventions](https://github.com/Atomtomate/constellate/blob/main/docs/03-architecture.md#conventions)
   for errors, request ids, paging and times.
+- The service runs on the owner's server, as [`deploy/`](deploy/README.md) sets it up, and takes
+  the newest `main` every night: a merge here is live the next morning. From outside only the
+  calendar address answers; the PC reaches the rest by an SSH tunnel, as a trial (the owner,
+  2026-12-27).
 
 ## Where things are
 
@@ -83,6 +87,7 @@ One line each, dated. A decision that needs its reasons argued gets a file under
 | `ROLE.md` | What this project holds, and what it leaves to the others. |
 | `service/` | The events service: its contract (`openapi.yaml`), code and tests. |
 | `pc/` | The events program for the owner's PC. |
+| `deploy/` | The service on the owner's server: [`deploy/README.md`](deploy/README.md). |
 | `scripts/` | The checks, and what makes a checkout ready: [`scripts/README.md`](scripts/README.md). |
 | `docs/friction/` | One note per time the way of working failed an agent. |
 | `.claude/agents/` | The shared agents, a submodule. Changed in `Atomtomate/agents`, never here. |
