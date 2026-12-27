@@ -15,7 +15,8 @@ a backup: see whether its dump is there. For a merged change at once, run
 ## Setting it up
 
 Logged in as the user who runs Docker on the server, in this order. Nothing else on the server is
-touched.
+touched, but for one thing: each night clears build cache that no build used for a week, for every
+project, since Docker does not do it by itself.
 
 **1. Room for it.** The first line has to print nothing: otherwise port 3002 is taken, so stop and
 ask. The second shows the memory: the first build needs about 1 GB of what it calls "available" for
@@ -56,16 +57,17 @@ server while the window stays open, with the user and server you log in with:
 ssh -N -L 3002:127.0.0.1:3002 USER@SERVER
 ```
 
-**5. The address**, once the name leads to this server. Put the name into the first line. `certbot`
-stands for the server's certbot: if it is not on the path, write its full path in its place, here
-and in the cron line.
+**5. The address**, once the name leads to this server. Put the name into the first line, and into
+the second the server's certbot with its full path (`command -v certbot` finds it if it is on the
+path): the renewal below runs from cron, which knows no other path.
 
 ```bash
 NAME=events.example.net
+CERTBOT=/full/path/to/certbot
 cd /opt/constellate-events/deploy
 sed "s/events.example.net/$NAME/g" events-http.conf | sudo tee /etc/nginx/conf.d/events-http.conf > /dev/null
 sudo nginx -t && sudo systemctl reload nginx || sudo rm /etc/nginx/conf.d/events-http.conf
-sudo certbot certonly --nginx -d "$NAME" --deploy-hook "systemctl reload nginx"
+sudo "$CERTBOT" certonly --nginx -d "$NAME" --deploy-hook "systemctl reload nginx"
 ```
 
 Once that says the certificate was saved:
@@ -73,11 +75,14 @@ Once that says the certificate was saved:
 ```bash
 sed "s/events.example.net/$NAME/g" events.conf | sudo tee /etc/nginx/conf.d/events.conf > /dev/null
 sudo nginx -t && sudo systemctl reload nginx || sudo rm /etc/nginx/conf.d/events.conf
-echo "43 4,16 * * * root certbot renew -q --cert-name $NAME" | sudo tee -a /etc/cron.d/constellate-events
+echo "43 4,16 * * * root $CERTBOT renew -q --cert-name $NAME" | sudo tee -a /etc/cron.d/constellate-events
+sudo "$CERTBOT" renew --dry-run --cert-name "$NAME"
 curl -s -o /dev/null -w '%{http_code}\n' "https://$NAME/events/health"
 ```
 
-The last line has to print `404`: from outside, nothing but the calendar answers.
+The renewal's trial has to end in success, and the last line has to print `404`: from outside,
+nothing but the calendar answers. The cron line renews this certificate when it is due, and does
+nothing when the server's certbot has already done it.
 
 **6. The calendar address.** This prints it on your screen. Give it to your calendars, and to
 nobody else: whoever has it can read every event.
