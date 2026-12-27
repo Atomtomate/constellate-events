@@ -59,20 +59,21 @@ One line each, dated. A decision that needs its reasons argued gets a file under
   evenings, video game sessions, concerts, invitations from contacts, birthdays, reminders to write
   to someone (the owner, 2026-12-26). They reach it over the message broker; their form is not
   designed yet.
-- The hub, the one program on the owner's PC (Windows), keeps running, and the events' part in it
+- The hub, the program on the owner's PC (Windows), keeps running, and the events' part in it
   most likely does too. What the hub is and does is settled in Constellate, not here (the owner,
   2026-12-26).
 - What every project of Constellate shares binds this one: the
   [general design](https://github.com/Atomtomate/constellate/blob/main/docs/design/general.md)'s
   decisions. The projects run alone and cooperate over a broker, NATS with JetStream; how an
   interface reaches its own data is each project's choice (the owner, 2026-12-27).
+- What the table in
+  [ADR-0007](https://github.com/Atomtomate/constellate/blob/main/docs/adr/0007-separate-apps-over-a-broker.md)
+  marks as staying binds too: here, its own data, which no other project reads; one language per
+  deployable; and the calendar feed only under an unguessable token.
 - This service's own interface is HTTP with JSON, against a committed OpenAPI file that the build
   checks, and keeps Constellate's
   [conventions](https://github.com/Atomtomate/constellate/blob/main/docs/03-architecture.md#conventions)
-  for errors, request ids, paging and times. The calendar feed is served only under an unguessable
-  token
-  ([ADR-0006](https://github.com/Atomtomate/constellate/blob/main/docs/adr/0006-a-core-with-topic-services.md),
-  point 9, which stays).
+  for errors, request ids, paging and times.
 
 ## Where things are
 
